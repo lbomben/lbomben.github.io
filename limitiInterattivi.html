@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interpretazione Grafica dei Limiti - Esercizi Interattivi</title>
+    <!-- Caricamento Tailwind CSS per lo styling moderno e responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Caricamento KaTeX per il rendering tipografico in LaTeX -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <!-- Google Fonts: Inter e JetBrains Mono per la notazione matematica -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .math-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Animazione fluida per i cambi di scheda */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Intestazione / Navbar -->
+    <header class="bg-indigo-700 text-white shadow-md">
+        <div class="max-w-6xl mx-auto px-4 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight flex items-center gap-2">
+                    <svg class="w-7 h-7 text-indigo-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
+                    </svg>
+                    Laboratorio Grafico dei Limiti
+                </h1>
+                <p class="text-indigo-200 text-sm mt-1">Esercizi interattivi di analisi matematica dal grafico</p>
+            </div>
+
+            <!-- Navigazione tra le 3 sezioni richieste -->
+            <nav class="flex flex-wrap gap-2 bg-indigo-800/60 p-1.5 rounded-xl">
+                <button id="tab-mode1" onclick="switchTab('mode1')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
+                    1. Dal Grafico al Limite
+                </button>
+                <button id="tab-mode2" onclick="switchTab('mode2')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all text-indigo-100 hover:bg-indigo-700">
+                    2. Dal Limite al Grafico
+                </button>
+                <button id="tab-summary" onclick="switchTab('summary')" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all text-indigo-100 hover:bg-indigo-700">
+                    3. Riassunto & Esempi
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenuto Principale -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8">
+
+        <!-- ========================================================= -->
+        <!-- MODALITÀ 1: DAL GRAFICO AL LIMITE (Completamento testo)   -->
+        <!-- ========================================================= -->
+        <section id="section-mode1" class="fade-in">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
+                <!-- Barra superiore con punteggio e descrizione -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                    <div>
+                        <span class="inline-block px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wider rounded-full mb-2">Modalità 1</span>
+                        <h2 class="text-xl font-bold text-slate-900">Osserva la porzione di grafico e deduci il limite</h2>
+                        <p class="text-slate-500 text-sm mt-1">Osserva l'andamento della curva blu <span class="font-semibold text-indigo-600">y = f(x)</span> e inserisci il risultato nella casella.</p>
+                    </div>
+                    <div class="flex items-center gap-3 bg-slate-100 px-4 py-2.5 rounded-xl self-start">
+                        <span class="text-xs font-semibold text-slate-500 uppercase">Punteggio:</span>
+                        <span id="score-mode1" class="text-lg font-bold text-indigo-600 math-font">0 / 0</span>
+                    </div>
+                </div>
+
+                <!-- Griglia Esercizio -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-6 items-center">
+                    <!-- Colonna Sinistra: Canvas del Grafico -->
+                    <div class="lg:col-span-7 flex flex-col items-center">
+                        <div class="w-full max-w-md aspect-square bg-white rounded-xl border-2 border-slate-200 shadow-inner overflow-hidden relative">
+                            <canvas id="canvas-mode1" class="w-full h-full block"></canvas>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-4 mt-3 text-xs text-slate-500">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-blue-600 inline-block"></span> Funzione f(x)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 border-t-2 border-dashed border-rose-500 inline-block"></span> Asintoto</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border-2 border-blue-600 bg-white inline-block"></span> Punto escluso</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span> Punto incluso</span>
+                        </div>
+                    </div>
+
+                    <!-- Colonna Destra: Domanda, Input e Controlli -->
+                    <div class="lg:col-span-5 flex flex-col gap-5">
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <p class="text-sm font-medium text-slate-500 mb-3">Calcola dal grafico il seguente limite:</p>
+                            
+                            <!-- Espressione matematica con casella di input -->
+                            <div class="flex flex-wrap items-center gap-3 text-xl md:text-2xl font-bold text-slate-800">
+                                <span id="m1-latex-expr" class="text-slate-900"></span>
+                                <input type="text" id="m1-input" autocomplete="off" placeholder="?" 
+                                    class="w-28 px-3 py-2 text-center bg-white border-2 border-indigo-300 rounded-xl focus:outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-500/10 text-indigo-700 math-font transition-all"
+                                    onkeydown="if(event.key === 'Enter') checkMode1()">
+                            </div>
+
+                            <!-- Tastierino rapido per simboli speciali -->
+                            <div class="mt-4 pt-3 border-t border-slate-200/80">
+                                <span class="text-xs text-slate-400 block mb-2">Inserimento rapido simboli:</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" onclick="insertSymbol('+∞')" class="px-3 py-1.5 bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-300 rounded-lg text-sm font-bold math-font shadow-sm transition">+∞</button>
+                                    <button type="button" onclick="insertSymbol('-∞')" class="px-3 py-1.5 bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-300 rounded-lg text-sm font-bold math-font shadow-sm transition">-∞</button>
+                                    <button type="button" onclick="insertSymbol('∄')" class="px-3 py-1.5 bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-300 rounded-lg text-sm font-bold math-font shadow-sm transition" title="Non esiste">∄ (non esiste)</button>
+                                    <button type="button" onclick="insertSymbol('0')" class="px-3 py-1.5 bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-300 rounded-lg text-sm font-bold math-font shadow-sm transition">0</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pulsanti azione -->
+                        <div class="flex gap-3">
+                            <button id="m1-verify-btn" onclick="checkMode1()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-5 rounded-xl shadow-sm transition cursor-pointer">
+                                Verifica Risposta
+                            </button>
+                            <button id="m1-next-btn" onclick="nextMode1()" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold py-3 px-5 rounded-xl shadow-sm transition cursor-pointer">
+                                Prossimo →
+                            </button>
+                        </div>
+
+                        <!-- Box Feedback / Spiegazione -->
+                        <div id="m1-feedback" class="hidden p-4 rounded-xl border text-sm leading-relaxed"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODALITÀ 2: DAL LIMITE AL GRAFICO (Scelta multipla)        -->
+        <!-- ========================================================= -->
+        <section id="section-mode2" class="hidden fade-in">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
+                <!-- Intestazione Modalità 2 -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                    <div>
+                        <span class="inline-block px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold uppercase tracking-wider rounded-full mb-2">Modalità 2</span>
+                        <h2 class="text-xl font-bold text-slate-900">Scegli il grafico coerente con il limite dato</h2>
+                        <p class="text-slate-500 text-sm mt-1">Analizza l'espressione del limite proposta e clicca sull'unica rappresentazione grafica corretta tra le 4 opzioni.</p>
+                    </div>
+                    <div class="flex items-center gap-3 bg-slate-100 px-4 py-2.5 rounded-xl self-start">
+                        <span class="text-xs font-semibold text-slate-500 uppercase">Punteggio:</span>
+                        <span id="score-mode2" class="text-lg font-bold text-emerald-600 math-font">0 / 0</span>
+                    </div>
+                </div>
+
+                <!-- Target del Limite da identificare -->
+                <div class="my-6 bg-gradient-to-r from-slate-800 to-slate-900 text-white p-6 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md">
+                    <div>
+                        <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Individua il grafico in cui vale:</span>
+                        <div id="m2-prompt" class="text-2xl md:text-3xl mt-2 text-emerald-300"></div>
+                    </div>
+                    <button onclick="nextMode2()" class="px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-sm font-semibold transition border border-white/15 shrink-0">
+                        Nuovo Esercizio →
+                    </button>
+                </div>
+
+                <!-- Feedback Modalità 2 -->
+                <div id="m2-feedback" class="hidden mb-6 p-4 rounded-xl border text-sm font-medium"></div>
+
+                <!-- Griglia delle 4 opzioni grafiche -->
+                <div id="m2-options-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <!-- Le 4 card vengono generate dinamicamente via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SEZIONE 3: RIASSUNTO E CASI NOTEVOLI                      -->
+        <!-- ========================================================= -->
+        <section id="section-summary" class="hidden fade-in">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
+                <div class="pb-6 border-b border-slate-100">
+                    <span class="inline-block px-3 py-1 bg-amber-50 text-amber-700 text-xs font-bold uppercase tracking-wider rounded-full mb-2">Guida Visuale</span>
+                    <h2 class="text-2xl font-bold text-slate-900">Riassunto: Limiti agli estremi del dominio</h2>
+                    <p class="text-slate-600 text-sm mt-1 max-w-3xl">
+                        I limiti si calcolano agli <strong class="text-slate-800">estremi del dominio</strong> (punti di accumulazione in cui la funzione non è definita oppure all'infinito <span class="math-font font-bold">±∞</span>). Ecco i 6 casi tipici sul piano cartesiano:
+                    </p>
+                </div>
+
+                <!-- Griglia Esempi Riepilogativi -->
+                <div id="summary-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+                    <!-- Popolata automaticamente con canvas disegnati ad hoc -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
+        Strumento didattico interattivo per lo studio dell'Analisi Matematica • Grafici generati dinamicamente in HTML5 Canvas
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- LOGICA JAVASCRIPT E MOTORE GRAFICO CANVAS                 -->
+    <!-- ========================================================= -->
+    <script>
+        /**
+         * DATABASE DEGLI SCENARI GRAFICI
+         * Ogni oggetto definisce:
+         * - id: identificativo univoco
+         * - sub: pedice del limite (es. "x → 2", "x → +∞")
+         * - promptText: scrittura estesa per la Modalità 2
+         * - answers: array di stringhe accettate nella casella di testo (Modalità 1)
+         * - displayAnswer: formato canonico per il feedback
+         * - explanation: spiegazione didattica del perché il limite vale quel risultato
+         * - domain: { xMin, xMax, yMin, yMax } finestra cartesiana
+         * - draw: funzione(ctx, mapX, mapY, domain) che disegna curva, asintoti e pallini
+         */
+        const LIMIT_SCENARIOS = [
+            {
+                id: 'open_endpoint_left',
+                latexSub: 'x \\to 1^+',
+                latexFull: '\\lim_{x \\to 1^+} f(x) = 2',
+                latexAns: '2',
+                answers: ['2', '+2'],
+                explanation: 'Il dominio è $(1, +\\infty)$: l\'estremo sinistro $x = 1$ è escluso (pallino vuoto). Avvicinandosi a $1$ da destra ($1^+$), la curva tende a $y = 2$.',
+                domain: { xMin: -2, xMax: 6, yMin: -1, yMax: 6 },
+                draw: (ctx, mapX, mapY, d) => {
+                    // Funzione definita solo su (1, +inf): f(x) = 2 + 0.5*(x-1)^1.3
+                    drawCurve(ctx, mapX, mapY, 1.05, 6, x => 2 + 0.5 * Math.pow(x - 1, 1.3));
+                    drawDashedGuide(ctx, mapX, mapY, 1, 2);
+                    drawPoint(ctx, mapX(1), mapY(2), false);
+                }
+            },
+            {
+                id: 'open_endpoint_right',
+                latexSub: 'x \\to 3^-',
+                latexFull: '\\lim_{x \\to 3^-} f(x) = -1',
+                latexAns: '-1',
+                answers: ['-1'],
+                explanation: 'Il dominio è $(-\\infty, 3)$: l\'estremo destro $x = 3$ non appartiene al dominio. Arrivando da sinistra ($3^-$), la funzione tende a $y = -1$.',
+                domain: { xMin: -3, xMax: 5, yMin: -3, yMax: 5 },
+                draw: (ctx, mapX, mapY, d) => {
+                    // Funzione definita solo su (-inf, 3): f(x) = -1 + sqrt(3 - x)
+                    drawCurve(ctx, mapX, mapY, -3, 2.95, x => -1 + Math.sqrt(3 - x));
+                    drawDashedGuide(ctx, mapX, mapY, 3, -1);
+                    drawPoint(ctx, mapX(3), mapY(-1), false);
+                }
+            },
+            {
+                id: 'vertical_asymptote_pos_inf',
+                latexSub: 'x \\to 2^+',
+                latexFull: '\\lim_{x \\to 2^+} f(x) = +\\infty',
+                latexAns: '+\\infty',
+                answers: ['+∞', '∞', '+inf', 'inf', '+infinito', 'infinito'],
+                explanation: 'Il dominio è $\\mathbb{R} \\setminus \\{2\\}$. Avvicinandosi all\'estremo $x = 2$ da destra ($2^+$), la curva sale verso $+\\infty$ lungo l\'asintoto verticale.',
+                domain: { xMin: -2, xMax: 6, yMin: -1, yMax: 7 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteV(ctx, mapX, d, 2);
+                    drawCurve(ctx, mapX, mapY, -2, 1.62, x => 1 / Math.pow(x - 2, 2));
+                    drawCurve(ctx, mapX, mapY, 2.38, 6, x => 1 / Math.pow(x - 2, 2));
+                }
+            },
+            {
+                id: 'vertical_asymptote_neg_inf',
+                latexSub: 'x \\to -1^-',
+                latexFull: '\\lim_{x \\to -1^-} f(x) = -\\infty',
+                latexAns: '-\\infty',
+                answers: ['-∞', '-inf', '-infinito'],
+                explanation: 'Il dominio è $\\mathbb{R} \\setminus \\{-1\\}$. Avvicinandosi all\'estremo $x = -1$ da sinistra ($-1^-$), la funzione scende illimitatamente verso $-\\infty$.',
+                domain: { xMin: -5, xMax: 3, yMin: -7, yMax: 1 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteV(ctx, mapX, d, -1);
+                    drawCurve(ctx, mapX, mapY, -5, -1.38, x => -1 / Math.pow(x + 1, 2));
+                    drawCurve(ctx, mapX, mapY, -0.62, 3, x => -1 / Math.pow(x + 1, 2));
+                }
+            },
+            {
+                id: 'vertical_asymptote_right_pos',
+                latexSub: 'x \\to 1^+',
+                latexFull: '\\lim_{x \\to 1^+} f(x) = +\\infty',
+                latexAns: '+\\infty',
+                answers: ['+∞', '∞', '+inf', 'inf', '+infinito', 'infinito'],
+                explanation: 'Nel dominio $\\mathbb{R} \\setminus \\{1\\}$, avvicinandosi a $1$ da destra ($1^+$) lungo l\'asintoto verticale $x = 1$, la curva diverge a $+\\infty$.',
+                domain: { xMin: -3, xMax: 5, yMin: -4, yMax: 5 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteV(ctx, mapX, d, 1);
+                    drawCurve(ctx, mapX, mapY, -3, 0.75, x => 1 / (x - 1));
+                    drawCurve(ctx, mapX, mapY, 1.2, 5, x => 1 / (x - 1));
+                }
+            },
+            {
+                id: 'vertical_asymptote_left_neg',
+                latexSub: 'x \\to 1^-',
+                latexFull: '\\lim_{x \\to 1^-} f(x) = -\\infty',
+                latexAns: '-\\infty',
+                answers: ['-∞', '-inf', '-infinito'],
+                explanation: 'Nel dominio $\\mathbb{R} \\setminus \\{1\\}$, avvicinandosi all\'estremo $x = 1$ da sinistra ($1^-$), il ramo scende lungo l\'asintoto verso $-\\infty$.',
+                domain: { xMin: -3, xMax: 5, yMin: -5, yMax: 4 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteV(ctx, mapX, d, 1);
+                    drawCurve(ctx, mapX, mapY, -3, 0.8, x => 1 / (x - 1));
+                    drawCurve(ctx, mapX, mapY, 1.25, 5, x => 1 / (x - 1));
+                }
+            },
+            {
+                id: 'log_domain_asymptote',
+                latexSub: 'x \\to 0^+',
+                latexFull: '\\lim_{x \\to 0^+} f(x) = -\\infty',
+                latexAns: '-\\infty',
+                answers: ['-∞', '-inf', '-infinito'],
+                explanation: 'Il dominio è $(0, +\\infty)$ (come per $f(x) = \\ln x$). All\'estremo sinistro $x \\to 0^+$, la funzione scende verso $-\\infty$ lungo l\'asse $y$.',
+                domain: { xMin: -2, xMax: 6, yMin: -5, yMax: 3 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteV(ctx, mapX, d, 0);
+                    drawCurve(ctx, mapX, mapY, 0.03, 6, x => Math.log(x));
+                }
+            },
+            {
+                id: 'horizontal_asymptote_pos_inf',
+                latexSub: 'x \\to +\\infty',
+                latexFull: '\\lim_{x \\to +\\infty} f(x) = 2',
+                latexAns: '2',
+                answers: ['2', '+2'],
+                explanation: 'All\'estremo illimitato $+\\infty$ del dominio, la curva si schiaccia verso l\'asintoto orizzontale $y = 2$.',
+                domain: { xMin: -2, xMax: 8, yMin: -1, yMax: 6 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteH(ctx, mapY, d, 2);
+                    drawCurve(ctx, mapX, mapY, -0.5, 8, x => 2 + 3 / (x + 1));
+                }
+            },
+            {
+                id: 'horizontal_asymptote_neg_inf',
+                latexSub: 'x \\to -\\infty',
+                latexFull: '\\lim_{x \\to -\\infty} f(x) = -1',
+                latexAns: '-1',
+                answers: ['-1'],
+                explanation: 'All\'estremo illimitato $-\\infty$ del dominio, la funzione si avvicina asintoticamente alla retta orizzontale $y = -1$.',
+                domain: { xMin: -8, xMax: 2, yMin: -4, yMax: 4 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteH(ctx, mapY, d, -1);
+                    drawCurve(ctx, mapX, mapY, -8, 2, x => -1 + 2.5 * Math.exp(0.6 * x));
+                }
+            },
+            {
+                id: 'infinite_at_pos_infinity',
+                latexSub: 'x \\to +\\infty',
+                latexFull: '\\lim_{x \\to +\\infty} f(x) = +\\infty',
+                latexAns: '+\\infty',
+                answers: ['+∞', '∞', '+inf', 'inf', '+infinito', 'infinito'],
+                explanation: 'All\'estremo $+\\infty$ del dominio, la curva cresce senza alcun limite superiore, quindi tende a $+\\infty$.',
+                domain: { xMin: -3, xMax: 6, yMin: -2, yMax: 7 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawCurve(ctx, mapX, mapY, -3, 5.2, x => 0.25 * Math.pow(x, 2) + 0.5);
+                }
+            },
+            {
+                id: 'infinite_at_neg_infinity',
+                latexSub: 'x \\to -\\infty',
+                latexFull: '\\lim_{x \\to -\\infty} f(x) = -\\infty',
+                latexAns: '-\\infty',
+                answers: ['-∞', '-inf', '-infinito'],
+                explanation: 'All\'estremo $-\\infty$ del dominio (spostandosi verso sinistra), la curva scende illimitatamente verso $-\\infty$.',
+                domain: { xMin: -6, xMax: 3, yMin: -7, yMax: 2 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawCurve(ctx, mapX, mapY, -4.5, 3, x => 0.1 * Math.pow(x, 3));
+                }
+            }
+        ];
+
+        // Helper per renderizzare formule LaTeX tramite KaTeX
+        function renderTex(tex, displayMode = false) {
+            if (typeof katex !== 'undefined') {
+                return katex.renderToString(tex, { throwOnError: false, displayMode: displayMode });
+            }
+            return tex;
+        }
+
+        // Helper per formattare testo contenente delimitatori $...$ in HTML con KaTeX
+        function formatMixedText(text) {
+            return text.replace(/\$([^$]+)\$/g, (_, math) => renderTex(math, false));
+        }
+
+        // =========================================================
+        // MOTORE DI DISEGNO SUL PIANO CARTESIANO (CANVAS)
+        // =========================================================
+
+        function renderGraph(canvas, scenario) {
+            if (!canvas) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            const width = rect.width || 320;
+            const height = rect.height || 320;
+
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const d = scenario.domain;
+            const pad = 28; // Margine interno in px
+            const plotW = width - pad * 2;
+            const plotH = height - pad * 2;
+
+            // Funzioni di conversione coordinate matematiche -> pixel canvas
+            const mapX = (x) => pad + ((x - d.xMin) / (d.xMax - d.xMin)) * plotW;
+            const mapY = (y) => height - pad - ((y - d.yMin) / (d.yMax - d.yMin)) * plotH;
+
+            // 1. Sfondo bianco pulito
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+
+            // 2. Griglia cartesiana
+            ctx.strokeStyle = '#f1f5f9';
+            ctx.lineWidth = 1;
+            for (let x = Math.ceil(d.xMin); x <= Math.floor(d.xMax); x++) {
+                const px = mapX(x);
+                ctx.beginPath();
+                ctx.moveTo(px, pad);
+                ctx.lineTo(px, height - pad);
+                ctx.stroke();
+            }
+            for (let y = Math.ceil(d.yMin); y <= Math.floor(d.yMax); y++) {
+                const py = mapY(y);
+                ctx.beginPath();
+                ctx.moveTo(pad, py);
+                ctx.lineTo(width - pad, py);
+                ctx.stroke();
+            }
+
+            // 3. Assi Cartesiani X e Y
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.5;
+
+            // Asse X (y = 0)
+            if (d.yMin <= 0 && d.yMax >= 0) {
+                const y0 = mapY(0);
+                ctx.beginPath();
+                ctx.moveTo(pad - 6, y0);
+                ctx.lineTo(width - pad + 10, y0);
+                ctx.stroke();
+                // Freccia asse X
+                drawArrow(ctx, width - pad + 10, y0, 0);
+                ctx.fillStyle = '#475569';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillText('x', width - pad + 4, y0 - 8);
+            }
+
+            // Asse Y (x = 0)
+            if (d.xMin <= 0 && d.xMax >= 0) {
+                const x0 = mapX(0);
+                ctx.beginPath();
+                ctx.moveTo(x0, height - pad + 6);
+                ctx.lineTo(x0, pad - 10);
+                ctx.stroke();
+                // Freccia asse Y
+                drawArrow(ctx, x0, pad - 10, -Math.PI / 2);
+                ctx.fillStyle = '#475569';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillText('y', x0 + 8, pad - 4);
+            }
+
+            // 4. Tacche numeriche sugli assi
+            ctx.fillStyle = '#64748b';
+            ctx.font = '10px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+
+            const yAxisPos = (d.yMin <= 0 && d.yMax >= 0) ? mapY(0) : height - pad;
+            for (let x = Math.ceil(d.xMin); x <= Math.floor(d.xMax); x++) {
+                if (x === 0) continue;
+                const px = mapX(x);
+                ctx.beginPath();
+                ctx.moveTo(px, yAxisPos - 3);
+                ctx.lineTo(px, yAxisPos + 3);
+                ctx.stroke();
+                ctx.fillText(x.toString(), px, yAxisPos + 5);
+            }
+
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            const xAxisPos = (d.xMin <= 0 && d.xMax >= 0) ? mapX(0) : pad;
+            for (let y = Math.ceil(d.yMin); y <= Math.floor(d.yMax); y++) {
+                if (y === 0) continue;
+                const py = mapY(y);
+                ctx.beginPath();
+                ctx.moveTo(xAxisPos - 3, py);
+                ctx.lineTo(xAxisPos + 3, py);
+                ctx.stroke();
+                ctx.fillText(y.toString(), xAxisPos - 6, py);
+            }
+
+            // 5. Ritaglio area di disegno per evitare sbavature fuori dal riquadro
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(pad, pad, plotW, plotH);
+            ctx.clip();
+
+            // Disegno specifico dello scenario
+            scenario.draw(ctx, mapX, mapY, d);
+
+            ctx.restore();
+        }
+
+        // Helper: Disegna una curva continua nell'intervallo [xStart, xEnd]
+        function drawCurve(ctx, mapX, mapY, xStart, xEnd, fn) {
+            ctx.strokeStyle = '#2563eb'; // Blu intenso
+            ctx.lineWidth = 2.8;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            const steps = 160;
+            const dx = (xEnd - xStart) / steps;
+            let started = false;
+            for (let i = 0; i <= steps; i++) {
+                const x = xStart + i * dx;
+                const y = fn(x);
+                if (!isFinite(y)) {
+                    started = false;
+                    continue;
+                }
+                const px = mapX(x);
+                const py = mapY(y);
+                if (!started) {
+                    ctx.moveTo(px, py);
+                    started = true;
+                } else {
+                    ctx.lineTo(px, py);
+                }
+            }
+            ctx.stroke();
+        }
+
+        // Helper: Asintoto verticale tratteggiato rosso
+        function drawAsymptoteV(ctx, mapX, d, xVal) {
+            ctx.save();
+            ctx.strokeStyle = '#f43f5e';
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([5, 5]);
+            const px = mapX(xVal);
+            ctx.beginPath();
+            ctx.moveTo(px, 0);
+            ctx.lineTo(px, 1000);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Helper: Asintoto orizzontale tratteggiato rosso
+        function drawAsymptoteH(ctx, mapY, d, yVal) {
+            ctx.save();
+            ctx.strokeStyle = '#f43f5e';
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([5, 5]);
+            const py = mapY(yVal);
+            ctx.beginPath();
+            ctx.moveTo(0, py);
+            ctx.lineTo(1000, py);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Helper: Linee guida tratteggiate grigie verso gli assi
+        function drawDashedGuide(ctx, mapX, mapY, xVal, yVal) {
+            ctx.save();
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([4, 4]);
+            const px = mapX(xVal);
+            const py = mapY(yVal);
+            const p0x = mapX(0);
+            const p0y = mapY(0);
+
+            ctx.beginPath();
+            ctx.moveTo(px, p0y);
+            ctx.lineTo(px, py);
+            ctx.lineTo(p0x, py);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Helper: Punto incluso (pieno) o escluso (vuoto)
+        function drawPoint(ctx, px, py, filled) {
+            ctx.beginPath();
+            ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+            if (filled) {
+                ctx.fillStyle = '#2563eb';
+                ctx.fill();
+            } else {
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+                ctx.lineWidth = 2.2;
+                ctx.strokeStyle = '#2563eb';
+                ctx.stroke();
+            }
+        }
+
+        // Helper: Freccia per gli assi
+        function drawArrow(ctx, x, y, angle) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(-6, -3);
+            ctx.lineTo(-6, 3);
+            ctx.closePath();
+            ctx.fillStyle = '#64748b';
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // =========================================================
+        // GESTIONE NAVIGAZIONE SCHEDE (TABS)
+        // =========================================================
+        let currentTab = 'mode1';
+
+        function switchTab(tabName) {
+            currentTab = tabName;
+            // Nascondi tutte le sezioni
+            ['mode1', 'mode2', 'summary'].forEach(t => {
+                document.getElementById(`section-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                btn.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm');
+                btn.classList.add('text-indigo-100', 'hover:bg-indigo-700');
+            });
+
+            // Mostra la sezione selezionata
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.remove('text-indigo-100', 'hover:bg-indigo-700');
+            activeBtn.classList.add('bg-white', 'text-indigo-700', 'shadow-sm');
+
+            // Ridisegna i canvas visibili (necessario perché se erano display:none avevano width=0)
+            if (tabName === 'mode1' && m1Current) {
+                renderGraph(document.getElementById('canvas-mode1'), m1Current);
+            } else if (tabName === 'mode2' && m2Options.length > 0) {
+                m2Options.forEach((opt, idx) => {
+                    renderGraph(document.getElementById(`m2-canvas-${idx}`), opt);
+                });
+            } else if (tabName === 'summary') {
+                renderSummaryGraphs();
+            }
+        }
+
+        // =========================================================
+        // LOGICA MODALITÀ 1: DAL GRAFICO AL LIMITE
+        // =========================================================
+        let m1Current = null;
+        let m1LastId = null;
+        let m1Score = { correct: 0, total: 0 };
+        let m1Answered = false;
+
+        function nextMode1() {
+            // Scegli uno scenario casuale diverso dal precedente
+            let candidates = LIMIT_SCENARIOS.filter(s => s.id !== m1LastId);
+            m1Current = candidates[Math.floor(Math.random() * candidates.length)];
+            m1LastId = m1Current.id;
+            m1Answered = false;
+
+            // Aggiorna UI
+            document.getElementById('m1-latex-expr').innerHTML = renderTex(`\\displaystyle \\lim_{${m1Current.latexSub}} f(x) =`, false);
+            const input = document.getElementById('m1-input');
+            input.value = '';
+            input.disabled = false;
+            input.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+            input.classList.add('border-indigo-300', 'bg-white');
+            input.focus();
+
+            document.getElementById('m1-verify-btn').disabled = false;
+            document.getElementById('m1-verify-btn').classList.remove('opacity-50', 'cursor-not-allowed');
+
+            const fb = document.getElementById('m1-feedback');
+            fb.classList.add('hidden');
+
+            renderGraph(document.getElementById('canvas-mode1'), m1Current);
+        }
+
+        function insertSymbol(sym) {
+            const input = document.getElementById('m1-input');
+            if (input.disabled) return;
+            input.value = sym;
+            input.focus();
+        }
+
+        function checkMode1() {
+            if (m1Answered || !m1Current) return;
+            const input = document.getElementById('m1-input');
+            const rawVal = input.value.trim().toLowerCase().replace(/\s+/g, '');
+
+            if (!rawVal) {
+                input.focus();
+                return;
+            }
+
+            m1Answered = true;
+            m1Score.total++;
+
+            // Normalizza eventuali varianti scritte dall'utente
+            const isCorrect = m1Current.answers.some(ans => ans.toLowerCase().replace(/\s+/g, '') === rawVal);
+
+            const fb = document.getElementById('m1-feedback');
+            fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
+
+            if (isCorrect) {
+                m1Score.correct++;
+                input.classList.remove('border-indigo-300', 'bg-white');
+                input.classList.add('border-emerald-500', 'bg-emerald-50');
+                fb.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+                fb.innerHTML = `<strong class="font-bold text-emerald-700">✓ Esatto!</strong> Il risultato è ${renderTex(m1Current.latexAns)}.<br><span class="text-emerald-800/90 mt-1 block">${formatMixedText(m1Current.explanation)}</span>`;
+            } else {
+                input.classList.remove('border-indigo-300', 'bg-white');
+                input.classList.add('border-rose-500', 'bg-rose-50');
+                fb.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+                fb.innerHTML = `<strong class="font-bold text-rose-700">✗ Non corretto.</strong> La risposta esatta era ${renderTex(m1Current.latexAns)}.<br><span class="text-rose-800/90 mt-1 block">${formatMixedText(m1Current.explanation)}</span>`;
+            }
+
+            input.disabled = true;
+            document.getElementById('m1-verify-btn').disabled = true;
+            document.getElementById('m1-verify-btn').classList.add('opacity-50', 'cursor-not-allowed');
+            document.getElementById('score-mode1').textContent = `${m1Score.correct} / ${m1Score.total}`;
+        }
+
+        // =========================================================
+        // LOGICA MODALITÀ 2: DAL LIMITE AL GRAFICO
+        // =========================================================
+        let m2Target = null;
+        let m2LastId = null;
+        let m2Options = [];
+        let m2Score = { correct: 0, total: 0 };
+        let m2Answered = false;
+
+        function nextMode2() {
+            m2Answered = false;
+            const fb = document.getElementById('m2-feedback');
+            fb.classList.add('hidden');
+
+            // 1. Scegli lo scenario target diverso dal precedente
+            let candidates = LIMIT_SCENARIOS.filter(s => s.id !== m2LastId);
+            m2Target = candidates[Math.floor(Math.random() * candidates.length)];
+            m2LastId = m2Target.id;
+
+            document.getElementById('m2-prompt').innerHTML = renderTex(`\\displaystyle ${m2Target.latexFull}`, false);
+
+            // 2. Scegli 3 distrattori che non soddisfino il limite target (evitando anche duplicati visivi identici)
+            const incompatibleSameSub = new Set([
+                'vertical_asymptote_right_pos|vertical_asymptote_left_neg',
+                'vertical_asymptote_left_neg|vertical_asymptote_right_pos'
+            ]);
+
+            let distractorsPool = LIMIT_SCENARIOS.filter(s => {
+                if (s.id === m2Target.id || s.latexFull === m2Target.latexFull) return false;
+                // Evita che due grafici della stessa funzione (es. 1/(x-1)) compaiano insieme quando la domanda riguarda lo stesso punto
+                if (incompatibleSameSub.has(`${m2Target.id}|${s.id}`)) return false;
+                return true;
+            });
+
+            shuffleArray(distractorsPool);
+            const selectedDistractors = [];
+            for (const candidate of distractorsPool) {
+                // Evita di inserire tra i distrattori due grafici identici tra loro
+                const alreadyHasSameGraph = selectedDistractors.some(
+                    d => incompatibleSameSub.has(`${d.id}|${candidate.id}`)
+                );
+                if (!alreadyHasSameGraph) {
+                    selectedDistractors.push(candidate);
+                }
+                if (selectedDistractors.length === 3) break;
+            }
+
+            // 3. Combina e mescola le 4 opzioni
+            m2Options = [m2Target, ...selectedDistractors];
+            shuffleArray(m2Options);
+
+            // 4. Costruisci la griglia HTML
+            const grid = document.getElementById('m2-options-grid');
+            grid.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D'];
+            m2Options.forEach((opt, idx) => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.id = `m2-card-${idx}`;
+                card.onclick = () => selectMode2Option(idx);
+                card.className = 'group bg-white border-2 border-slate-200 hover:border-emerald-500 rounded-2xl p-3 flex flex-col items-center transition-all shadow-sm hover:shadow-md cursor-pointer text-left';
+
+                card.innerHTML = `
+                    <div class="w-full flex items-center justify-between mb-2 px-1">
+                        <span class="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-emerald-600 group-hover:text-white text-slate-700 font-bold text-sm flex items-center justify-center transition-colors">${letters[idx]}</span>
+                        <span id="m2-badge-${idx}" class="text-xs font-bold hidden"></span>
+                    </div>
+                    <div class="w-full aspect-square rounded-xl border border-slate-100 overflow-hidden bg-white">
+                        <canvas id="m2-canvas-${idx}" class="w-full h-full block"></canvas>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Disegna i 4 grafici
+            requestAnimationFrame(() => {
+                m2Options.forEach((opt, idx) => {
+                    renderGraph(document.getElementById(`m2-canvas-${idx}`), opt);
+                });
+            });
+        }
+
+        function selectMode2Option(selectedIdx) {
+            if (m2Answered) return;
+            m2Answered = true;
+            m2Score.total++;
+
+            const chosen = m2Options[selectedIdx];
+            const isCorrect = (chosen.id === m2Target.id);
+            if (isCorrect) m2Score.correct++;
+
+            document.getElementById('score-mode2').textContent = `${m2Score.correct} / ${m2Score.total}`;
+
+            // Evidenzia le card
+            m2Options.forEach((opt, idx) => {
+                const card = document.getElementById(`m2-card-${idx}`);
+                const badge = document.getElementById(`m2-badge-${idx}`);
+                card.classList.remove('hover:border-emerald-500', 'cursor-pointer');
+                card.classList.add('cursor-default');
+
+                if (opt.id === m2Target.id) {
+                    card.classList.remove('border-slate-200');
+                    card.classList.add('border-emerald-500', 'bg-emerald-50/40', 'ring-2', 'ring-emerald-500/20');
+                    badge.textContent = '✓ Corretto';
+                    badge.className = 'text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md';
+                } else if (idx === selectedIdx && !isCorrect) {
+                    card.classList.remove('border-slate-200');
+                    card.classList.add('border-rose-500', 'bg-rose-50/40');
+                    badge.textContent = '✗ Errato';
+                    badge.className = 'text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-md';
+                } else {
+                    card.classList.add('opacity-60');
+                }
+            });
+
+            // Mostra spiegazione
+            const fb = document.getElementById('m2-feedback');
+            fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
+
+            if (isCorrect) {
+                fb.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+                fb.innerHTML = `<strong class="font-bold text-emerald-700">✓ Ottimo lavoro!</strong> Hai individuato il grafico corretto. ${formatMixedText(m2Target.explanation)}`;
+            } else {
+                fb.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+                fb.innerHTML = `<strong class="font-bold text-rose-700">✗ Risposta errata.</strong> Il grafico che hai selezionato rappresenta ${renderTex(chosen.latexFull)}. La risposta corretta è evidenziata in verde: ${formatMixedText(m2Target.explanation)}`;
+            }
+        }
+
+        // =========================================================
+        // SEZIONE 3: RIASSUNTO TEORICO CON ESEMPI GRAFICI
+        // =========================================================
+        const SUMMARY_EXAMPLES = [
+            {
+                title: '1. Estremo finito escluso (limite finito)',
+                latex: '\\lim_{x \\to 1^+} f(x) = 2',
+                desc: 'Dominio $(1, +\\infty)$: l\'estremo $x = 1$ non è incluso (pallino vuoto), ma avvicinandosi da destra la curva tende alla quota finita $y = 2$.',
+                scenarioId: 'open_endpoint_left'
+            },
+            {
+                title: '2. Estremo finito di dominio: Asintoto Verticale',
+                latex: '\\lim_{x \\to 0^+} f(x) = -\\infty',
+                desc: 'Dominio $(0, +\\infty)$: avvicinandosi all\'estremo sinistro $x = 0$, la funzione diverge verso $-\\infty$ lungo l\'asintoto verticale $x = 0$.',
+                scenarioId: 'log_domain_asymptote'
+            },
+            {
+                title: '3. Punto escluso interno: Asintoto verticale (da destra)',
+                latex: '\\lim_{x \\to 2^+} f(x) = +\\infty',
+                desc: 'Dominio $\\mathbb{R} \\setminus \\{2\\}$: avvicinandosi all\'estremo $x = 2$ da destra ($2^+$), il ramo sale verso $+\\infty$ lungo l\'asintoto verticale $x = 2$.',
+                scenarioId: 'vertical_asymptote_pos_inf'
+            },
+            {
+                title: '4. Punto escluso: limiti destro e sinistro diversi',
+                latex: '\\lim_{x \\to 1^+} f(x) = +\\infty',
+                desc: 'Dominio $\\mathbb{R} \\setminus \\{1\\}$: avvicinandosi all\'estremo $1$ da destra ($1^+$) la curva va a $+\\infty$, mentre da sinistra ($1^-$) va a $-\\infty$.',
+                scenarioId: 'vertical_asymptote_right_pos'
+            },
+            {
+                title: '5. Estremo illimitato: Asintoto Orizzontale',
+                latex: '\\lim_{x \\to +\\infty} f(x) = 2',
+                desc: 'All\'estremo $+\\infty$ del dominio, la curva si avvicina sempre più alla retta orizzontale $y = 2$ senza mai superarla.',
+                scenarioId: 'horizontal_asymptote_pos_inf'
+            },
+            {
+                title: '6. Estremo illimitato: Divergenza all\'infinito',
+                latex: '\\lim_{x \\to +\\infty} f(x) = +\\infty',
+                desc: 'All\'estremo $+\\infty$ del dominio, la funzione cresce illimitatamente verso l\'alto senza asintoti orizzontali.',
+                scenarioId: 'infinite_at_pos_infinity'
+            }
+        ];
+
+        function initSummary() {
+            const grid = document.getElementById('summary-grid');
+            grid.innerHTML = '';
+
+            SUMMARY_EXAMPLES.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'bg-slate-50 border border-slate-200 rounded-2xl p-5 flex flex-col justify-between';
+                card.innerHTML = `
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">${item.title}</h3>
+                        <div class="inline-block mt-2 mb-3 px-3.5 py-1.5 bg-indigo-100 text-indigo-900 rounded-lg text-base">
+                            ${renderTex(`\\displaystyle ${item.latex}`, false)}
+                        </div>
+                        <div class="w-full aspect-square bg-white rounded-xl border border-slate-200 overflow-hidden mb-3">
+                            <canvas id="summary-canvas-${idx}" class="w-full h-full block"></canvas>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">${formatMixedText(item.desc)}</p>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderSummaryGraphs() {
+            SUMMARY_EXAMPLES.forEach((item, idx) => {
+                const scenario = LIMIT_SCENARIOS.find(s => s.id === item.scenarioId);
+                if (scenario) {
+                    renderGraph(document.getElementById(`summary-canvas-${idx}`), scenario);
+                }
+            });
+        }
+
+        // Utility: Fisher-Yates shuffle
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+        }
+
+        // Gestione ridimensionamento finestra per mantenere i canvas nitidi
+        window.addEventListener('resize', () => {
+            if (currentTab === 'mode1' && m1Current) {
+                renderGraph(document.getElementById('canvas-mode1'), m1Current);
+            } else if (currentTab === 'mode2' && m2Options.length > 0) {
+                m2Options.forEach((opt, idx) => renderGraph(document.getElementById(`m2-canvas-${idx}`), opt));
+            } else if (currentTab === 'summary') {
+                renderSummaryGraphs();
+            }
+        });
+
+        // Inizializzazione al caricamento della pagina
+        window.onload = function () {
+            initSummary();
+            nextMode1();
+            nextMode2();
+        };
+    </script>
+</body>
+</html>
