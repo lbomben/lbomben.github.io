@@ -370,6 +370,560 @@
             }
         ];
 
+        // Scenari aggiuntivi esclusivi per la Modalità 1 (portano il totale da 11 a 55, il quintuplo)
+        const EXTRA_MODE1_SCENARIOS = [
+            // --- Gruppo A: Estremi finiti esclusi con limite finito (12 nuovi) ---
+            {
+                id: 'm1_open_left_zero',
+                latexSub: 'x \\to 2^+',
+                latexAns: '0',
+                answers: ['0'],
+                explanation: 'Il dominio è $(2, +\\infty)$: avvicinandosi all\'estremo sinistro $x = 2$ da destra ($2^+$), la curva tende a $y = 0$.',
+                domain: { xMin: -1, xMax: 7, yMin: -2, yMax: 5 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawCurve(ctx, mapX, mapY, 2.04, 7, x => Math.sqrt(x - 2));
+                    drawPoint(ctx, mapX(2), mapY(0), false);
+                }
+            },
+            {
+                id: 'm1_open_left_neg2',
+                latexSub: 'x \\to -1^+',
+                latexAns: '-2',
+                answers: ['-2'],
+                explanation: 'Il dominio è $(-1, +\\infty)$: avvicinandosi all\'estremo $x = -1$ da destra ($-1^+$), la funzione tende a $y = -2$.',
+                domain: { xMin: -4, xMax: 4, yMin: -4, yMax: 4 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawCurve(ctx, mapX, mapY, -0.96, 4, x => -2 + 0.8 * (x + 1));
+                    drawDashedGuide(ctx, mapX, mapY, -1, -2);
+                    drawPoint(ctx, mapX(-1), mapY(-2), false);
+                }
+            },
+            {
+                id: 'm1_open_left_4',
+                latexSub: 'x \\to -2^+',
+                latexAns: '4',
+                answers: ['4', '+4'],
+                explanation: 'Il dominio è $(-2, +\\infty)$: avvicinandosi a $-2$ da destra ($-2^+$), la curva raggiunge la quota $y = 4$.',
+                domain: { xMin: -5, xMax: 3, yMin: -1, yMax: 6 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawCurve(ctx, mapX, mapY, -1.96, 3, x => 4 - 0.5 * (x + 2));
+                    drawDashedGuide(ctx, mapX, mapY, -2, 4);
+                    drawPoint(ctx, mapX(-2), mapY(4), false);
+                }
+            },
+            {
+                id: 'm1_open_left_1',
+                latexSub: 'x \\to 0^+',
+                latexAns: '1',
+                answers: ['1', '+1'],
+                explanation: 'Il dominio è $(0, +\\infty)$: avvicinandosi all\'asse $y$ da destra ($0^+$), la funzione tende a $y = 1$.',
+                domain: { xMin: -2, xMax: 6, yMin: -1, yMax: 5 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawCurve(ctx, mapX, mapY, 0.04, 6, x => 1 + 0.4 * Math.pow(x, 1.2));
+                    drawPoint(ctx, mapX(0), mapY(1), false);
+                }
+            },
+            {
+                id: 'm1_open_left_neg3',
+                latexSub: 'x \\to 3^+',
+                latexAns: '-3',
+                answers: ['-3'],
+                explanation: 'Il dominio è $(3, +\\infty)$: avvicinandosi all\'estremo sinistro $x = 3$ da destra ($3^+$), il grafico tende a $y = -3$.',
+                domain: { xMin: -1, xMax: 7, yMin: -5, yMax: 2 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawCurve(ctx, mapX, mapY, 3.04, 7, x => -3 + 1.1 * Math.sqrt(x - 3));
+                    drawDashedGuide(ctx, mapX, mapY, 3, -3);
+                    drawPoint(ctx, mapX(3), mapY(-3), false);
+                }
+            },
+            {
+                id: 'm1_open_left_3',
+                latexSub: 'x \\to 4^+',
+                latexAns: '3',
+                answers: ['3', '+3'],
+                explanation: 'Il dominio è $(4, +\\infty)$: avvicinandosi a $4$ da destra ($4^+$), la curva tende al valore finito $y = 3$.',
+                domain: { xMin: 0, xMax: 8, yMin: -1, yMax: 6 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawCurve(ctx, mapX, mapY, 4.04, 8, x => 3 - 0.35 * Math.pow(x - 4, 1.3));
+                    drawDashedGuide(ctx, mapX, mapY, 4, 3);
+                    drawPoint(ctx, mapX(4), mapY(3), false);
+                }
+            },
+            {
+                id: 'm1_open_right_3',
+                latexSub: 'x \\to 2^-',
+                latexAns: '3',
+                answers: ['3', '+3'],
+                explanation: 'Il dominio è $(-\\infty, 2)$: avvicinandosi all\'estremo destro $x = 2$ da sinistra ($2^-$), la funzione tende a $y = 3$.',
+                domain: { xMin: -4, xMax: 4, yMin: -1, yMax: 6 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawCurve(ctx, mapX, mapY, -4, 1.96, x => 3 - 0.4 * Math.pow(2 - x, 1.2));
+                    drawDashedGuide(ctx, mapX, mapY, 2, 3);
+                    drawPoint(ctx, mapX(2), mapY(3), false);
+                }
+            },
+            {
+                id: 'm1_open_right_zero',
+                latexSub: 'x \\to 1^-',
+                latexAns: '0',
+                answers: ['0'],
+                explanation: 'Il dominio è $(-\\infty, 1)$: arrivando da sinistra ($1^-$) verso l\'estremo $x = 1$, la curva tende a $y = 0$.',
+                domain: { xMin: -5, xMax: 3, yMin: -2, yMax: 5 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawCurve(ctx, mapX, mapY, -5, 0.96, x => Math.sqrt(1 - x));
+                    drawPoint(ctx, mapX(1), mapY(0), false);
+                }
+            },
+            {
+                id: 'm1_open_right_neg2',
+                latexSub: 'x \\to 0^-',
+                latexAns: '-2',
+                answers: ['-2'],
+                explanation: 'Il dominio è $(-\\infty, 0)$: avvicinandosi all\'asse $y$ da sinistra ($0^-$), la curva tende a $y = -2$.',
+                domain: { xMin: -6, xMax: 2, yMin: -4, yMax: 3 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawCurve(ctx, mapX, mapY, -6, -0.04, x => -2 - 0.6 * x);
+                    drawPoint(ctx, mapX(0), mapY(-2), false);
+                }
+            },
+            {
+                id: 'm1_open_right_2',
+                latexSub: 'x \\to -1^-',
+                latexAns: '2',
+                answers: ['2', '+2'],
+                explanation: 'Il dominio è $(-\\infty, -1)$: avvicinandosi a $-1$ da sinistra ($-1^-$), il grafico tende a $y = 2$.',
+                domain: { xMin: -6, xMax: 2, yMin: -1, yMax: 5 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawCurve(ctx, mapX, mapY, -6, -1.04, x => 2 - 0.8 * Math.sqrt(-1 - x));
+                    drawDashedGuide(ctx, mapX, mapY, -1, 2);
+                    drawPoint(ctx, mapX(-1), mapY(2), false);
+                }
+            },
+            {
+                id: 'm1_open_right_1',
+                latexSub: 'x \\to 4^-',
+                latexAns: '1',
+                answers: ['1', '+1'],
+                explanation: 'Il dominio è $(-\\infty, 4)$: avvicinandosi all\'estremo destro $x = 4$ da sinistra ($4^-$), la curva tende a $y = 1$.',
+                domain: { xMin: -2, xMax: 6, yMin: -1, yMax: 5 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawCurve(ctx, mapX, mapY, -2, 3.96, x => 1 + 0.5 * (4 - x));
+                    drawDashedGuide(ctx, mapX, mapY, 4, 1);
+                    drawPoint(ctx, mapX(4), mapY(1), false);
+                }
+            },
+            {
+                id: 'm1_open_bounded_interval',
+                latexSub: 'x \\to -2^+',
+                latexAns: '1',
+                answers: ['1', '+1'],
+                explanation: 'Il dominio è $(-2, 3)$: all\'estremo sinistro $x = -2$ (avvicinandosi da destra, $-2^+$) la curva tende a $y = 1$.',
+                domain: { xMin: -4, xMax: 5, yMin: -1, yMax: 5 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawCurve(ctx, mapX, mapY, -1.96, 2.96, x => 1 + 0.5 * (x + 2));
+                    drawDashedGuide(ctx, mapX, mapY, -2, 1);
+                    drawDashedGuide(ctx, mapX, mapY, 3, 3.5);
+                    drawPoint(ctx, mapX(-2), mapY(1), false);
+                    drawPoint(ctx, mapX(3), mapY(3.5), false);
+                }
+            },
+
+            // --- Gruppo B: Asintoti verticali e limiti infiniti al finito (12 nuovi) ---
+            {
+                id: 'm1_va_0_left_pos',
+                latexSub: 'x \\to 0^-',
+                latexAns: '+\\infty',
+                answers: ['+∞', '∞', '+inf', 'inf', '+infinito', 'infinito'],
+                explanation: 'Il dominio è $\\mathbb{R} \\setminus \\{0\\}$. Avvicinandosi all\'asse $y$ da sinistra ($0^-$), la curva sale verso $+\\infty$.',
+                domain: { xMin: -4, xMax: 4, yMin: -2, yMax: 6 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteV(ctx, mapX, d, 0);
+                    drawCurve(ctx, mapX, mapY, -4, -0.35, x => 1 / (x * x));
+                    drawCurve(ctx, mapX, mapY, 0.35, 4, x => 1 / (x * x));
+                }
+            },
+            {
+                id: 'm1_va_0_right_neg',
+                latexSub: 'x \\to 0^+',
+                latexAns: '-\\infty',
+                answers: ['-∞', '-inf', '-infinito'],
+                explanation: 'Il dominio è $\\mathbb{R} \\setminus \\{0\\}$. Avvicinandosi all\'asse $y$ da destra ($0^+$), la funzione scende verso $-\\infty$.',
+                domain: { xMin: -4, xMax: 4, yMin: -6, yMax: 2 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteV(ctx, mapX, d, 0);
+                    drawCurve(ctx, mapX, mapY, -4, -0.35, x => -1 / (x * x));
+                    drawCurve(ctx, mapX, mapY, 0.35, 4, x => -1 / (x * x));
+                }
+            },
+            {
+                id: 'm1_va_neg2_right_pos',
+                latexSub: 'x \\to -2^+',
+                latexAns: '+\\infty',
+                answers: ['+∞', '∞', '+inf', 'inf', '+infinito', 'infinito'],
+                explanation: 'Il dominio è $\\mathbb{R} \\setminus \\{-2\\}$. Avvicinandosi a $-2$ da destra ($-2^+$), il ramo sale lungo l\'asintoto verso $+\\infty$.',
+                domain: { xMin: -6, xMax: 2, yMin: -4, yMax: 5 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteV(ctx, mapX, d, -2);
+                    drawCurve(ctx, mapX, mapY, -6, -2.2, x => 1 / (x + 2));
+                    drawCurve(ctx, mapX, mapY, -1.8, 2, x => 1 / (x + 2));
+                }
+            },
+            {
+                id: 'm1_va_neg2_left_neg',
+                latexSub: 'x \\to -2^-',
+                latexAns: '-\\infty',
+                answers: ['-∞', '-inf', '-infinito'],
+                explanation: 'Il dominio è $\\mathbb{R} \\setminus \\{-2\\}$. Avvicinandosi a $-2$ da sinistra ($-2^-$), la funzione diverge a $-\\infty$.',
+                domain: { xMin: -6, xMax: 2, yMin: -5, yMax: 4 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteV(ctx, mapX, d, -2);
+                    drawCurve(ctx, mapX, mapY, -6, -2.2, x => 1 / (x + 2));
+                    drawCurve(ctx, mapX, mapY, -1.8, 2, x => 1 / (x + 2));
+                }
+            },
+            {
+                id: 'm1_va_3_left_pos',
+                latexSub: 'x \\to 3^-',
+                latexAns: '+\\infty',
+                answers: ['+∞', '∞', '+inf', 'inf', '+infinito', 'infinito'],
+                explanation: 'Il dominio è $\\mathbb{R} \\setminus \\{3\\}$. Avvicinandosi a $3$ da sinistra ($3^-$), il ramo sale verso $+\\infty$ lungo l\'asintoto $x = 3$.',
+                domain: { xMin: -1, xMax: 7, yMin: -4, yMax: 5 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteV(ctx, mapX, d, 3);
+                    drawCurve(ctx, mapX, mapY, -1, 2.8, x => -1 / (x - 3));
+                    drawCurve(ctx, mapX, mapY, 3.2, 7, x => -1 / (x - 3));
+                }
+            },
+            {
+                id: 'm1_va_3_right_neg',
+                latexSub: 'x \\to 3^+',
+                latexAns: '-\\infty',
+                answers: ['-∞', '-inf', '-infinito'],
+                explanation: 'Il dominio è $\\mathbb{R} \\setminus \\{3\\}$. Avvicinandosi a $3$ da destra ($3^+$), la funzione scende verso $-\\infty$.',
+                domain: { xMin: -1, xMax: 7, yMin: -5, yMax: 4 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteV(ctx, mapX, d, 3);
+                    drawCurve(ctx, mapX, mapY, -1, 2.8, x => -1 / (x - 3));
+                    drawCurve(ctx, mapX, mapY, 3.2, 7, x => -1 / (x - 3));
+                }
+            },
+            {
+                id: 'm1_va_2_left_neg',
+                latexSub: 'x \\to 2^-',
+                latexAns: '-\\infty',
+                answers: ['-∞', '-inf', '-infinito'],
+                explanation: 'Il dominio è $\\mathbb{R} \\setminus \\{2\\}$. Avvicinandosi a $2$ da sinistra ($2^-$), la curva scende lungo l\'asintoto verso $-\\infty$.',
+                domain: { xMin: -2, xMax: 6, yMin: -5, yMax: 4 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteV(ctx, mapX, d, 2);
+                    drawCurve(ctx, mapX, mapY, -2, 1.8, x => 1 / (x - 2));
+                    drawCurve(ctx, mapX, mapY, 2.2, 6, x => 1 / (x - 2));
+                }
+            },
+            {
+                id: 'm1_va_neg1_right_pos',
+                latexSub: 'x \\to -1^+',
+                latexAns: '+\\infty',
+                answers: ['+∞', '∞', '+inf', 'inf', '+infinito', 'infinito'],
+                explanation: 'Il dominio è $\\mathbb{R} \\setminus \\{-1\\}$. Avvicinandosi a $-1$ da destra ($-1^+$), il grafico tende a $+\\infty$.',
+                domain: { xMin: -5, xMax: 3, yMin: -1, yMax: 7 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteV(ctx, mapX, d, -1);
+                    drawCurve(ctx, mapX, mapY, -5, -1.38, x => 1 / Math.pow(x + 1, 2));
+                    drawCurve(ctx, mapX, mapY, -0.62, 3, x => 1 / Math.pow(x + 1, 2));
+                }
+            },
+            {
+                id: 'm1_va_domain_right_2_pos',
+                latexSub: 'x \\to 2^-',
+                latexAns: '+\\infty',
+                answers: ['+∞', '∞', '+inf', 'inf', '+infinito', 'infinito'],
+                explanation: 'Il dominio è $(-\\infty, 2)$ (come per $f(x) = -\\ln(2-x)$). Avvicinandosi all\'estremo $2$ da sinistra ($2^-$), la funzione diverge a $+\\infty$.',
+                domain: { xMin: -4, xMax: 4, yMin: -3, yMax: 5 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteV(ctx, mapX, d, 2);
+                    drawCurve(ctx, mapX, mapY, -4, 1.97, x => -Math.log(2 - x));
+                }
+            },
+            {
+                id: 'm1_va_domain_left_1_pos',
+                latexSub: 'x \\to 1^+',
+                latexAns: '+\\infty',
+                answers: ['+∞', '∞', '+inf', 'inf', '+infinito', 'infinito'],
+                explanation: 'Il dominio è $(1, +\\infty)$. Avvicinandosi all\'estremo sinistro $x = 1$ da destra ($1^+$), la curva sale verso $+\\infty$.',
+                domain: { xMin: -2, xMax: 6, yMin: -1, yMax: 6 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteV(ctx, mapX, d, 1);
+                    drawCurve(ctx, mapX, mapY, 1.18, 6, x => 1 / (x - 1));
+                }
+            },
+            {
+                id: 'm1_va_domain_right_neg1_neg',
+                latexSub: 'x \\to -1^-',
+                latexAns: '-\\infty',
+                answers: ['-∞', '-inf', '-infinito'],
+                explanation: 'Il dominio è $(-\\infty, -1)$. Avvicinandosi all\'estremo destro $x = -1$ da sinistra ($-1^-$), la funzione scende verso $-\\infty$.',
+                domain: { xMin: -6, xMax: 2, yMin: -5, yMax: 3 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteV(ctx, mapX, d, -1);
+                    drawCurve(ctx, mapX, mapY, -6, -1.03, x => Math.log(-1 - x));
+                }
+            },
+            {
+                id: 'm1_va_4_right_neg',
+                latexSub: 'x \\to 4^+',
+                latexAns: '-\\infty',
+                answers: ['-∞', '-inf', '-infinito'],
+                explanation: 'Il dominio è $\\mathbb{R} \\setminus \\{4\\}$. Avvicinandosi a $4$ da destra ($4^+$), la funzione scende illimitatamente verso $-\\infty$.',
+                domain: { xMin: 0, xMax: 8, yMin: -7, yMax: 1 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteV(ctx, mapX, d, 4);
+                    drawCurve(ctx, mapX, mapY, 0, 3.62, x => -1 / Math.pow(x - 4, 2));
+                    drawCurve(ctx, mapX, mapY, 4.38, 8, x => -1 / Math.pow(x - 4, 2));
+                }
+            },
+
+            // --- Gruppo C: Asintoti orizzontali all'infinito (12 nuovi) ---
+            {
+                id: 'm1_ha_pos_inf_zero_above',
+                latexSub: 'x \\to +\\infty',
+                latexAns: '0',
+                answers: ['0'],
+                explanation: 'All\'estremo $+\\infty$ del dominio, la curva si schiaccia sull\'asse $x$ ($y = 0$), che funge da asintoto orizzontale.',
+                domain: { xMin: -1, xMax: 8, yMin: -2, yMax: 5 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteH(ctx, mapY, d, 0);
+                    drawCurve(ctx, mapX, mapY, 0.3, 8, x => 2 / x);
+                }
+            },
+            {
+                id: 'm1_ha_pos_inf_zero_below',
+                latexSub: 'x \\to +\\infty',
+                latexAns: '0',
+                answers: ['0'],
+                explanation: 'All\'estremo $+\\infty$ del dominio, la curva risale da sotto verso l\'asintoto orizzontale $y = 0$.',
+                domain: { xMin: -1, xMax: 8, yMin: -5, yMax: 2 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteH(ctx, mapY, d, 0);
+                    drawCurve(ctx, mapX, mapY, 0.3, 8, x => -2.5 / x);
+                }
+            },
+            {
+                id: 'm1_ha_pos_inf_neg2',
+                latexSub: 'x \\to +\\infty',
+                latexAns: '-2',
+                answers: ['-2'],
+                explanation: 'All\'estremo $+\\infty$ del dominio, la funzione si avvicina asintoticamente alla retta orizzontale $y = -2$.',
+                domain: { xMin: -2, xMax: 8, yMin: -5, yMax: 3 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteH(ctx, mapY, d, -2);
+                    drawCurve(ctx, mapX, mapY, -1, 8, x => -2 + 3 * Math.exp(-0.5 * x));
+                }
+            },
+            {
+                id: 'm1_ha_pos_inf_3',
+                latexSub: 'x \\to +\\infty',
+                latexAns: '3',
+                answers: ['3', '+3'],
+                explanation: 'All\'estremo $+\\infty$ del dominio, il grafico si avvicina dal basso all\'asintoto orizzontale $y = 3$.',
+                domain: { xMin: -2, xMax: 8, yMin: -1, yMax: 5 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteH(ctx, mapY, d, 3);
+                    drawCurve(ctx, mapX, mapY, -1, 8, x => 3 - 2.5 * Math.exp(-0.5 * x));
+                }
+            },
+            {
+                id: 'm1_ha_pos_inf_1',
+                latexSub: 'x \\to +\\infty',
+                latexAns: '1',
+                answers: ['1', '+1'],
+                explanation: 'All\'estremo $+\\infty$ del dominio, la curva tende all\'asintoto orizzontale $y = 1$.',
+                domain: { xMin: -2, xMax: 8, yMin: -2, yMax: 5 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteH(ctx, mapY, d, 1);
+                    drawCurve(ctx, mapX, mapY, -0.5, 8, x => 1 + 3 / (x + 1.5));
+                }
+            },
+            {
+                id: 'm1_ha_pos_inf_neg1',
+                latexSub: 'x \\to +\\infty',
+                latexAns: '-1',
+                answers: ['-1'],
+                explanation: 'All\'estremo $+\\infty$ del dominio, la funzione si stabilizza lungo l\'asintoto orizzontale $y = -1$.',
+                domain: { xMin: -2, xMax: 8, yMin: -4, yMax: 3 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteH(ctx, mapY, d, -1);
+                    drawCurve(ctx, mapX, mapY, -0.5, 8, x => -1 - 2.5 / (x + 1.5));
+                }
+            },
+            {
+                id: 'm1_ha_neg_inf_zero_above',
+                latexSub: 'x \\to -\\infty',
+                latexAns: '0',
+                answers: ['0'],
+                explanation: 'All\'estremo $-\\infty$ del dominio (spostandosi verso sinistra), la curva esponenziale tende all\'asintoto $y = 0$.',
+                domain: { xMin: -8, xMax: 2, yMin: -2, yMax: 5 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteH(ctx, mapY, d, 0);
+                    drawCurve(ctx, mapX, mapY, -8, 1.6, x => Math.exp(x));
+                }
+            },
+            {
+                id: 'm1_ha_neg_inf_zero_below',
+                latexSub: 'x \\to -\\infty',
+                latexAns: '0',
+                answers: ['0'],
+                explanation: 'All\'estremo $-\\infty$ del dominio, la funzione tende da sotto all\'asse $x$ ($y = 0$).',
+                domain: { xMin: -8, xMax: 2, yMin: -5, yMax: 2 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteH(ctx, mapY, d, 0);
+                    drawCurve(ctx, mapX, mapY, -8, 1.6, x => -Math.exp(x));
+                }
+            },
+            {
+                id: 'm1_ha_neg_inf_2',
+                latexSub: 'x \\to -\\infty',
+                latexAns: '2',
+                answers: ['2', '+2'],
+                explanation: 'All\'estremo $-\\infty$ del dominio, la curva si avvicina all\'asintoto orizzontale $y = 2$.',
+                domain: { xMin: -8, xMax: 2, yMin: -1, yMax: 5 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteH(ctx, mapY, d, 2);
+                    drawCurve(ctx, mapX, mapY, -8, 2, x => 2 - 2.5 * Math.exp(0.5 * x));
+                }
+            },
+            {
+                id: 'm1_ha_neg_inf_3',
+                latexSub: 'x \\to -\\infty',
+                latexAns: '3',
+                answers: ['3', '+3'],
+                explanation: 'All\'estremo $-\\infty$ del dominio, la funzione tende asintoticamente alla retta $y = 3$.',
+                domain: { xMin: -8, xMax: 2, yMin: -1, yMax: 6 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteH(ctx, mapY, d, 3);
+                    drawCurve(ctx, mapX, mapY, -8, 1, x => 3 + 2.5 / (1 - x));
+                }
+            },
+            {
+                id: 'm1_ha_neg_inf_neg3',
+                latexSub: 'x \\to -\\infty',
+                latexAns: '-3',
+                answers: ['-3'],
+                explanation: 'All\'estremo $-\\infty$ del dominio, il grafico si schiaccia sull\'asintoto orizzontale $y = -3$.',
+                domain: { xMin: -8, xMax: 2, yMin: -5, yMax: 2 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteH(ctx, mapY, d, -3);
+                    drawCurve(ctx, mapX, mapY, -8, 2, x => -3 + 2.5 * Math.exp(0.5 * x));
+                }
+            },
+            {
+                id: 'm1_ha_arctan_pos_inf',
+                latexSub: 'x \\to +\\infty',
+                latexAns: '2',
+                answers: ['2', '+2'],
+                explanation: 'All\'estremo $+\\infty$ del dominio, la curva (analoga all\'arcotangente riscalata) tende all\'asintoto orizzontale $y = 2$.',
+                domain: { xMin: -6, xMax: 8, yMin: -3, yMax: 3 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawAsymptoteH(ctx, mapY, d, 2);
+                    drawAsymptoteH(ctx, mapY, d, -2);
+                    drawCurve(ctx, mapX, mapY, -6, 8, x => (4 / Math.PI) * Math.atan(x));
+                }
+            },
+
+            // --- Gruppo D: Divergenze a ±∞ agli estremi illimitati (8 nuovi) ---
+            {
+                id: 'm1_inf_pos_to_neg_inf_linear',
+                latexSub: 'x \\to +\\infty',
+                latexAns: '-\\infty',
+                answers: ['-∞', '-inf', '-infinito'],
+                explanation: 'All\'estremo $+\\infty$ del dominio, la curva scende continuamente verso il basso, quindi tende a $-\\infty$.',
+                domain: { xMin: -3, xMax: 6, yMin: -7, yMax: 3 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawCurve(ctx, mapX, mapY, -3, 6, x => 1 - 1.2 * x);
+                }
+            },
+            {
+                id: 'm1_inf_pos_to_neg_inf_parabola',
+                latexSub: 'x \\to +\\infty',
+                latexAns: '-\\infty',
+                answers: ['-∞', '-inf', '-infinito'],
+                explanation: 'All\'estremo $+\\infty$ del dominio, la parabola rivolta verso il basso scende illimitatamente verso $-\\infty$.',
+                domain: { xMin: -4, xMax: 5, yMin: -7, yMax: 3 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawCurve(ctx, mapX, mapY, -4, 4.5, x => 2 - 0.4 * x * x);
+                }
+            },
+            {
+                id: 'm1_inf_pos_to_pos_inf_exp',
+                latexSub: 'x \\to +\\infty',
+                latexAns: '+\\infty',
+                answers: ['+∞', '∞', '+inf', 'inf', '+infinito', 'infinito'],
+                explanation: 'All\'estremo $+\\infty$ del dominio, la crescita esponenziale porta la curva verso $+\\infty$.',
+                domain: { xMin: -5, xMax: 4, yMin: -1, yMax: 7 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawCurve(ctx, mapX, mapY, -5, 2.2, x => 0.8 * Math.exp(x));
+                }
+            },
+            {
+                id: 'm1_inf_pos_to_pos_inf_sqrt',
+                latexSub: 'x \\to +\\infty',
+                latexAns: '+\\infty',
+                answers: ['+∞', '∞', '+inf', 'inf', '+infinito', 'infinito'],
+                explanation: 'Anche se cresce lentamente, all\'estremo $+\\infty$ la curva radicale supera qualsiasi quota finita, tendendo a $+\\infty$.',
+                domain: { xMin: -1, xMax: 8, yMin: -1, yMax: 5 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawCurve(ctx, mapX, mapY, 0, 8, x => 1.4 * Math.sqrt(x));
+                }
+            },
+            {
+                id: 'm1_inf_neg_to_pos_inf_parabola',
+                latexSub: 'x \\to -\\infty',
+                latexAns: '+\\infty',
+                answers: ['+∞', '∞', '+inf', 'inf', '+infinito', 'infinito'],
+                explanation: 'All\'estremo $-\\infty$ del dominio (verso sinistra), la parabola sale illimitatamente verso $+\\infty$.',
+                domain: { xMin: -5, xMax: 4, yMin: -1, yMax: 7 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawCurve(ctx, mapX, mapY, -4.5, 4, x => 0.35 * x * x + 0.5);
+                }
+            },
+            {
+                id: 'm1_inf_neg_to_pos_inf_linear',
+                latexSub: 'x \\to -\\infty',
+                latexAns: '+\\infty',
+                answers: ['+∞', '∞', '+inf', 'inf', '+infinito', 'infinito'],
+                explanation: 'All\'estremo $-\\infty$ del dominio, spostandosi verso sinistra la retta decrescente sale verso $+\\infty$.',
+                domain: { xMin: -6, xMax: 3, yMin: -3, yMax: 7 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawCurve(ctx, mapX, mapY, -6, 3, x => -x + 1);
+                }
+            },
+            {
+                id: 'm1_inf_neg_to_pos_inf_exp',
+                latexSub: 'x \\to -\\infty',
+                latexAns: '+\\infty',
+                answers: ['+∞', '∞', '+inf', 'inf', '+infinito', 'infinito'],
+                explanation: 'All\'estremo $-\\infty$ del dominio, la funzione $e^{-x}$ diverge verso $+\\infty$.',
+                domain: { xMin: -4, xMax: 5, yMin: -1, yMax: 7 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawCurve(ctx, mapX, mapY, -2.2, 5, x => 0.8 * Math.exp(-x));
+                }
+            },
+            {
+                id: 'm1_inf_neg_to_neg_inf_parabola',
+                latexSub: 'x \\to -\\infty',
+                latexAns: '-\\infty',
+                answers: ['-∞', '-inf', '-infinito'],
+                explanation: 'All\'estremo $-\\infty$ del dominio, spostandosi verso sinistra la curva scende illimitatamente verso $-\\infty$.',
+                domain: { xMin: -5, xMax: 4, yMin: -7, yMax: 2 },
+                draw: (ctx, mapX, mapY, d) => {
+                    drawCurve(ctx, mapX, mapY, -4.5, 4, x => -0.35 * x * x + 1);
+                }
+            }
+        ];
+
+        // Pool completo riservato esclusivamente alla Modalità 1 (55 esercizi totali = 5x degli 11 base)
+        const MODE1_SCENARIOS = [...LIMIT_SCENARIOS, ...EXTRA_MODE1_SCENARIOS];
+
         // Helper per renderizzare formule LaTeX tramite KaTeX
         function renderTex(tex, displayMode = false) {
             if (typeof katex !== 'undefined') {
@@ -654,8 +1208,8 @@
         let m1Answered = false;
 
         function nextMode1() {
-            // Scegli uno scenario casuale diverso dal precedente
-            let candidates = LIMIT_SCENARIOS.filter(s => s.id !== m1LastId);
+            // Scegli uno scenario casuale diverso dal precedente dal pool esteso (55 esercizi)
+            let candidates = MODE1_SCENARIOS.filter(s => s.id !== m1LastId);
             m1Current = candidates[Math.floor(Math.random() * candidates.length)];
             m1LastId = m1Current.id;
             m1Answered = false;
